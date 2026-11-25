@@ -1,8 +1,9 @@
 version: 2
 
-# The output port's technical contract, enforced by dbt at every build: column names, types, constraints and tests.
-# The rest of the promise (who owns it, what it's for, who may read it, how fresh it is) is metadata, in
-# contract/availability-v1.odcs.yaml, which the platform publishes to the catalog.
+# The tests half of Pierogi Availability's data contract, run by dbt at every build before readers see the data:
+# the shape (column names and types, enforced), the quality of each column, and the integrity across tables
+# (here and in tests/). The other half, the metadata (what the product is, who owns it, who may read it, how
+# fresh it is), is in contract/availability-v1.odcs.yaml and goes to the catalog.
 
 models:
   - name: availability

@@ -11,15 +11,17 @@ the head chefs ask for something that breaks everything.
 You won't write SQL today: the models and the integrity tests are done. You write dbt configuration (YAML), a
 contract (YAML) and an app (Python).
 
-## A contract in two halves, each written once
+## What a data contract is, here
 
-| | Where | What | Checked by |
+A data product's contract is the sum of two things, each written once:
+
+| | What it says | Where it lives | What it's for |
 |---|---|---|---|
-| The technical contract | dbt: `models/public/availability.yml`, `tests/` | columns, types, constraints, quality and integrity tests | `dbt build`, at every build, wherever dbt runs (in Snowflake on the platform) |
-| The metadata | `contract/availability-v1.odcs.yaml` (ODCS) | owner, purpose and uses, who may read it, freshness, support | `datacontract lint` and `datacontract test` (the freshness); the platform publishes it to the catalog |
+| **The metadata** | what the product is: purpose and uses, the people who own it, who may read it (roles), where it lives (the schema), the service level (freshness), support | `contract/availability-v1.odcs.yaml`, in the Open Data Contract Standard (ODCS) | it is moved to and shown in the catalog (Atlan), so readers know what they can rely on |
+| **The tests** | that what you expose is right: the shape (columns and types), the quality of each column, and the rules that span several columns or tables (integrity) | dbt: `models/public/availability.yml` for the shape and the column tests, `tests/` for the rules across tables | they run at every build, before readers see the data: you don't break other people's things, and you stay aligned with what you promised |
 
-Nothing is written twice: the team already works in dbt, so columns and tests stay there, and the contract holds
-what dbt has no place for. It points to the dbt YAML for the columns.
+The metadata is the promise, the tests keep it. Nothing is written twice: the team already works in dbt, so the
+tests stay there, and the contract points to the dbt YAML for the columns.
 
 ## The workspace
 
@@ -71,7 +73,7 @@ The first `uv run` in each folder installs its packages, which takes a minute. W
 
 In `pierogi-availability/`. The product works and its table is built, but it promises nothing.
 
-1. **The technical contract, in dbt.** In `models/public/availability.yml`: the type and `not_null` constraint of
+1. **The tests, in dbt: the shape first.** In `models/public/availability.yml`: the type and `not_null` constraint of
    each column (TODO 1.1), three tests (TODO 1.2), then switch on enforcement (TODO 1.3). Build after each step:
    `uv run dbt build`.
 2. **Break it on purpose.** In `models/public/availability.sql`, cast `portions_left` to `::varchar` instead of

@@ -8,10 +8,10 @@ flavour sold out.
 models/sources.yml                 the IT products it reads: menu, kitchen batches, sales
 models/private/                    batches, sales_by_hour: built on the way, in pierogi_availability_private
 models/public/availability.sql     the output port: table pierogi_availability_public.availability
-models/public/availability.yml     the technical contract, enforced by dbt: columns, types, tests (part 1)
+models/public/availability.yml     the contract's tests, enforced by dbt: shape, column quality (part 1)
 tests/                             the integrity tests (one row per day, restaurant and flavour; every portion
                                    sold counted once) and two generic tests for the YAML: less_than, not_negative
-contract/availability-v1.odcs.yaml the metadata (ODCS): owner, uses, readers, freshness, support (part 1)
+contract/availability-v1.odcs.yaml the contract's metadata (ODCS), for the catalog: owner, uses, readers, freshness (part 1)
 changes/                           part 4: the quick fix, and v2 in pierogi
 ```
 

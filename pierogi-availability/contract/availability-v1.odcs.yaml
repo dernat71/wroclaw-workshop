@@ -1,9 +1,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json
 # The data contract of Pierogi Availability's output port, version 1, in the Open Data Contract Standard (ODCS v3.2).
 #
-# It holds the product's metadata, what dbt can't say: who owns it, what it's for, who may read it, how fresh it is,
-# where to ask. The platform publishes it to the catalog. The columns, types and tests live in dbt
-# (models/public/availability.yml), which enforces them at every build: they are not repeated here.
+# The metadata half of the data contract: what the product is, who owns it, who may read it, where it lives, how
+# fresh it is, where to ask. The platform moves it to the catalog (Atlan). The other half, the tests that keep this
+# promise (shape, column quality, integrity), lives in dbt (models/public/availability.yml and tests/) and runs at
+# every build: it is not repeated here.
 #
 # Fill in the TODOs, then run from pierogi-availability/:
 #   uv run datacontract lint contract/availability-v1.odcs.yaml    is it a valid contract?
