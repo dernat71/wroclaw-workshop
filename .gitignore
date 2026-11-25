@@ -1,0 +1,22 @@
+# Python and uv
+.venv/
+__pycache__/
+*.pyc
+
+# dbt
+target/
+logs/
+dbt_packages/
+.user.yml
+
+# The mock Snowflake is rebuilt by `uv run mock_snowflake.py reset`: its data is dated relative to today
+*.duckdb
+*.duckdb.wal
+
+# Streamlit
+.streamlit/secrets.toml
+
+# OS and editors
+.DS_Store
+.idea/
+*.swp

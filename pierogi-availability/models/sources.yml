@@ -1,0 +1,27 @@
+# The three source-aligned products this product reads, published by IT in the mock Snowflake.
+# A source is how a dbt project reads another product's output port: by name, never by its private schema.
+version: 2
+
+sources:
+  - name: kitchen_batches
+    description: Kitchen Batches, owned by IT. One row per batch the central kitchen delivers, in portions.
+    schema: kitchen_batches_public
+    loaded_at_field: loaded_at
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+    tables:
+      - name: batches
+
+  - name: sales
+    description: Sales, owned by IT. Portions sold per restaurant, flavour and hour, from the cash registers.
+    schema: sales_public
+    tables:
+      - name: sales
+
+  - name: menu
+    description: Menu, owned by IT. The restaurants and the flavours.
+    schema: menu_public
+    tables:
+      - name: restaurants
+      - name: flavours

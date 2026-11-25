@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: cooking_plan
+    description: Kitchen Plan's output port. Tomorrow's portions to cook per restaurant and flavour, for the head chefs at 18:00.

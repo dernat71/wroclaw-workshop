@@ -1,0 +1,24 @@
+{
+  "folders": [
+    { "name": "workshop", "path": "." },
+    { "name": "mock-snowflake", "path": "mock-snowflake" },
+    { "name": "pierogi-availability (producer)", "path": "pierogi-availability" },
+    { "name": "kitchen-plan (consumer)", "path": "kitchen-plan" },
+    { "name": "availability-app (Streamlit)", "path": "availability-app" }
+  ],
+  "settings": {
+    "yaml.schemas": {
+      "https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json": "*.odcs.yaml"
+    },
+    "files.exclude": {
+      "**/.venv": true,
+      "**/__pycache__": true,
+      "**/target": true,
+      "**/logs": true
+    },
+    "python.terminal.activateEnvironment": false
+  },
+  "extensions": {
+    "recommendations": ["ms-python.python", "redhat.vscode-yaml"]
+  }
+}

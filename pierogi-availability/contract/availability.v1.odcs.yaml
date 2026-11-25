@@ -1,0 +1,92 @@
+# The data contract of Pierogi Availability's output port, in the Open Data Contract Standard (ODCS v3.2).
+# It is the promise the Restaurants team makes to every reader of the table. Fill in the TODOs, then run:
+#   uv run datacontract lint contract/availability.v1.odcs.yaml    is it a valid contract?
+#   uv run datacontract test contract/availability.v1.odcs.yaml    does the data keep the promise?
+# The standard: https://bitol-io.github.io/open-data-contract-standard/
+# VS Code completes and checks this file with the YAML extension (Red Hat).
+
+apiVersion: v3.2.0
+kind: DataContract
+id: krasnal-pierogi-availability
+name: Pierogi Availability
+version: 1.0.0
+status: draft # TODO 8 · `active` once the contract tests green
+domain: restaurants
+dataProduct: pierogi_availability
+
+# TODO 1 · Who owns the product: the Restaurants team. Agnieszka is the owner, Bartek builds it.
+#   Each member has a username (an email), a name and a role.
+team:
+  name: TODO
+  members: []
+
+# TODO 2 · Why it exists, what readers may use it for, and what it is not for.
+#   Module 2's owner card has the answers: purpose, intended uses (access), not in scope.
+description:
+  purpose: TODO
+  usage: TODO
+  limitations: TODO
+
+# Where the output port lives: the product's public schema in the mock Snowflake. Nothing to change here.
+servers:
+  - server: mock-snowflake
+    type: duckdb
+    database: ../mock-snowflake/krasnal.duckdb
+    schema: pierogi_availability_public
+
+schema:
+  - name: availability
+    physicalName: availability
+    physicalType: table
+    description: One row per day, restaurant and flavour.
+    quality:
+      - name: one row per day, restaurant and flavour
+        metric: duplicateValues
+        arguments:
+          properties: [day, restaurant_id, flavour_id]
+        mustBe: 0
+      # TODO 6 · Today, every restaurant has every flavour: 6 restaurants x 7 flavours = 42 rows.
+      #   A rule of `type: sql` with a `query` and `mustBe`. In the query, write {model} for the table.
+      #   Make it a warning (`severity: warning`): a missing row is worth a look, not a stop.
+
+    properties:
+      # The first column is done, as an example.
+      - name: day
+        logicalType: date
+        physicalType: date
+        required: true
+        description: The day the kitchen delivered and the restaurant sold.
+
+      # TODO 3 · The nine other columns, like `day` above. For each one:
+      #   logicalType   string, integer, date or timestamp
+      #   physicalType  as DuckDB names it: varchar, integer, date, timestamp with time zone
+      #   required      true, unless the column can be empty
+      #   description   one sentence a reader needs (what is a portion? when is it empty?)
+      #   To see the data: `uv run dbt show -s availability`, or read models/public/availability.sql.
+      - name: restaurant_id
+      - name: restaurant_name
+      - name: flavour_id
+      - name: flavour_name
+      - name: portions_delivered
+        # TODO 4 · A quality rule on this column: a restaurant never gets more than 200 portions of a flavour.
+        #   quality:
+        #     - name: ...
+        #       type: sql
+        #       query: select max({column}) from {model}
+        #       mustBeLessThan: ...
+      - name: portions_sold
+      - name: portions_left
+        # TODO 5 · Another one: portions left are never negative (count the rows where it is, it must be 0).
+      - name: sold_out_at
+      - name: updated_at
+
+# TODO 7 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
+#   A service level with property `freshness`, a `value`, a `unit` (h) and the `element` it is measured on
+#   (availability.updated_at). Add a `description` in words a manager understands.
+slaProperties: []
+
+# Where readers ask questions and report problems. Nothing to change here.
+support:
+  - channel: "#pierogi-availability"
+    tool: teams
+    description: Questions, incidents and requests go to the owner here.

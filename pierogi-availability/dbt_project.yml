@@ -1,0 +1,23 @@
+# Pierogi Availability, a consumer-aligned data product owned by the Restaurants team.
+# Like every product on the platform, it writes to a pair of schemas:
+#   pierogi_availability_private  what dbt builds on the way, nobody else reads it
+#   pierogi_availability_public   the output port: what other products and apps may read, under the contract
+name: pierogi_availability
+version: "1.0.0"
+config-version: 2
+profile: pierogi_availability
+
+vars:
+  product: pierogi_availability
+
+models:
+  pierogi_availability:
+    private:
+      +schema: private
+      +materialized: view
+    public:
+      +schema: public
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

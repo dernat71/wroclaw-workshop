@@ -1,0 +1,22 @@
+version: 2
+
+# The products Kitchen Plan reads. It reads Pierogi Availability like any other reader: through its output port
+# (the public schema), as the contract describes it. Never through the private schema, never with a copy.
+
+sources:
+  # TODO 2.1 · Declare Pierogi Availability's output port as a source called `pierogi_availability`.
+  #   The producer's contract tells you everything: ../pierogi-availability/contract/availability.v1.odcs.yaml
+  #   - schema:      where the table lives (the contract's `servers`)
+  #   - tables:      one table, `availability` (the contract's `schema`)
+  #   - freshness:   the contract promises at most 12 hours (its `slaProperties`). In dbt:
+  #                    config:
+  #                      loaded_at_field: <the timestamp column the promise is measured on>
+  #                      freshness:
+  #                        warn_after: {count: ..., period: hour}
+  #                        error_after: {count: ..., period: hour}
+  #   - description: who owns it, and where the contract is
+  - name: pierogi_availability
+    description: TODO
+    schema: TODO
+    tables:
+      - name: TODO

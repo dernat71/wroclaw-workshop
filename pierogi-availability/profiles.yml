@@ -1,0 +1,24 @@
+# Where this product builds. `dev` is the workshop's mock Snowflake: the DuckDB file next door.
+pierogi_availability:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../mock-snowflake/krasnal.duckdb
+      schema: pierogi_availability_private
+      threads: 4
+      settings:
+        TimeZone: Europe/Warsaw
+
+    # On the real platform the same project builds in Snowflake, with the product's own role and service user
+    # (install dbt-snowflake and run `dbt build --target snowflake`):
+    # snowflake:
+    #   type: snowflake
+    #   account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+    #   user: "{{ env_var('SNOWFLAKE_USER') }}"
+    #   authenticator: externalbrowser
+    #   role: PIEROGI_AVAILABILITY_WRITER
+    #   warehouse: RESTAURANTS_WH
+    #   database: KRASNAL_DEV
+    #   schema: PIEROGI_AVAILABILITY_PRIVATE
+    #   threads: 4

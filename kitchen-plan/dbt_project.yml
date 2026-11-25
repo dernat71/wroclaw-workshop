@@ -1,0 +1,23 @@
+# Kitchen Plan, a consumer-aligned data product owned by the Kitchen team: tomorrow's cooking plan.
+# It reads Pierogi Availability's output port, never its private schema, and writes its own pair of schemas:
+#   kitchen_plan_private  what dbt builds on the way
+#   kitchen_plan_public   the output port: the cooking plan the head chefs read
+name: kitchen_plan
+version: "1.0.0"
+config-version: 2
+profile: kitchen_plan
+
+vars:
+  product: kitchen_plan
+
+models:
+  kitchen_plan:
+    private:
+      +schema: private
+      +materialized: view
+    public:
+      +schema: public
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

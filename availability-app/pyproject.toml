@@ -1,0 +1,14 @@
+[project]
+name = "availability-app"
+version = "1.0.0"
+description = "The Pierogi Availability app: what each restaurant has left today, an output port of Pierogi Availability"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "streamlit>=1.50,<2",
+    "duckdb>=1.5,<1.6",
+    "pyyaml>=6",
+    "pytz>=2024.1",
+]
+
+[tool.uv]
+package = false
