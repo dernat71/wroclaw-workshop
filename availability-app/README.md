@@ -13,4 +13,4 @@ uv run streamlit run app.py      # http://localhost:8501
 ```
 
 On the platform it would run as Streamlit in Snowflake, as one of the product's output ports, with the owner's
-rights. The exercise is in the workshop's [README](../README.md), part 3.
+rights. The exercise: [EXERCISES.md](../EXERCISES.md), part 3.

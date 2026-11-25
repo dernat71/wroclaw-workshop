@@ -16,24 +16,24 @@ kind: DataContract
 id: krasnal-pierogi-availability
 name: Pierogi Availability
 version: 1.0.0
-status: draft # TODO 6 · `active` once lint and test are green
+status: draft # TODO 1.9 · `active` once lint and test are green
 domain: restaurants
 dataProduct: pierogi_availability
 
-# TODO 1 · Who owns the product: the Restaurants team. Agnieszka is the owner, Bartek builds it.
+# TODO 1.4 · Who owns the product: the Restaurants team. Agnieszka is the owner, Bartek builds it.
 #   Each member has a username (an email), a name and a role.
 team:
   name: Restaurants team
   members: []
 
-# TODO 2 · Why it exists, what readers may use it for, and what it is not for.
+# TODO 1.5 · Why it exists, what readers may use it for, and what it is not for.
 #   Module 2's owner card has the answers: purpose, intended uses, not in scope.
 description:
   purpose: TODO
   usage: TODO
   limitations: TODO
 
-# TODO 3 · Who may read it, and for what. On Snowflake, readers get the product's reader role:
+# TODO 1.6 · Who may read it, and for what. On Snowflake, readers get the product's reader role:
 #   PIEROGI_AVAILABILITY_READER, with `access: read`. Describe the intended uses in its description,
 #   and who approves a new reader (`firstLevelApprovers`: the owner).
 roles: []
@@ -55,11 +55,11 @@ schema:
       - type: implementation
         url: ../models/public/availability.yml
 
-# TODO 4 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
+# TODO 1.7 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
 #   A service level with property `freshness`, a `value`, a `unit` (h) and the `element` it is measured on
 #   (availability.updated_at). Add a `description` in words a manager understands.
 slaProperties: []
 
-# TODO 5 · Where readers ask questions and report problems: the Teams channel #pierogi-availability.
+# TODO 1.8 · Where readers ask questions and report problems: the Teams channel #pierogi-availability.
 #   One entry with a `channel`, a `tool` (teams) and a `description`.
 support: []

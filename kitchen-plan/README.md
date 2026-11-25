@@ -21,4 +21,4 @@ uv run dbt show -s cooking_plan
 uv run datacontract test ../pierogi-availability/contract/availability-v1.odcs.yaml    # the producer's promise
 ```
 
-The exercise is in the workshop's [README](../README.md), parts 2 and 4.
+The exercise: [EXERCISES.md](../EXERCISES.md), parts 2 and 4.
