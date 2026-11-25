@@ -1,18 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json
 # The data contract of Pierogi Availability's output port, version 1, in the Open Data Contract Standard (ODCS v3.2).
-# It is the single source of what the product promises: dbt follows it, readers read it.
 #
-# The contract is in pieces: this main file, and shared column definitions in definitions/ that it points to
-# (a column with `authoritativeDefinitions` of type `definition`). The tools put the pieces together.
+# It holds the product's metadata, what dbt can't say: who owns it, what it's for, who may read it, how fresh it is,
+# where to ask. The platform publishes it to the catalog. The columns, types and tests live in dbt
+# (models/public/availability.yml), which enforces them at every build: they are not repeated here.
 #
-# It was bootstrapped from the dbt project, where the columns were already documented:
-#   uv run dbt parse
-#   uv run datacontract import dbt --source target/manifest.json --model availability \
-#     --id krasnal-pierogi-availability --owner "Restaurants team"
-# The import brings the columns and their descriptions, and marks as required the columns dbt tests for not_null.
-# It can't know the rest: fill in the TODOs. Check as you go, from pierogi-availability/:
-#   uv run datacontract lint contract/availability-v1.odcs.yaml     is it a valid contract?
-#   uv run datacontract test contract/availability-v1.odcs.yaml     does the data keep the promise?
+# Fill in the TODOs, then run from pierogi-availability/:
+#   uv run datacontract lint contract/availability-v1.odcs.yaml    is it a valid contract?
+#   uv run datacontract test contract/availability-v1.odcs.yaml    is the data as fresh as promised?
 # The standard: https://bitol-io.github.io/open-data-contract-standard/
 
 apiVersion: v3.2.0
@@ -20,11 +15,11 @@ kind: DataContract
 id: krasnal-pierogi-availability
 name: Pierogi Availability
 version: 1.0.0
-status: draft # TODO 9 · `active` once lint and test are green
+status: draft # TODO 6 · `active` once lint and test are green
 domain: restaurants
 dataProduct: pierogi_availability
 
-# TODO 1 · The import knows the team, not the people: Agnieszka is the owner, Bartek builds it.
+# TODO 1 · Who owns the product: the Restaurants team. Agnieszka is the owner, Bartek builds it.
 #   Each member has a username (an email), a name and a role.
 team:
   name: Restaurants team
@@ -49,92 +44,21 @@ servers:
     database: ../mock-snowflake/krasnal.duckdb
     schema: pierogi_availability_public
 
+# What readers read: the table, and where its columns, types and tests are defined. Nothing to change here.
 schema:
   - name: availability
     physicalName: availability
     physicalType: table
-    description: For every day, restaurant and flavour, the portions delivered, sold and left. One portion is 10 pierogi.
-    quality:
-      - name: one row per day, restaurant and flavour
-        metric: duplicateValues
-        arguments:
-          properties: [day, restaurant_id, flavour_id]
-        mustBe: 0
-      # An integrity check: a query across tables. The model joins sales to batches and to Menu, and a join can
-      # drop or double rows without any error. So day by day, the portions sold here must add up to what the cash
-      # registers sold. {model} is this table; the other table is named as in the database.
-      - name: every portion sold is counted once
-        description: Day by day, the portions sold here add up to the portions the cash registers sold.
-        type: sql
-        query: >-
-          select count(*) from (
-            select day, sum(portions_sold) as sold from {model} group by day
-          ) as a
-          full join (
-            select sold_hour::date as day, sum(portions_sold) as sold from sales_public.sales group by 1
-          ) as s using (day)
-          where a.sold is distinct from s.sold
-        mustBe: 0
-      # TODO 7 · Today, every restaurant has every flavour: 6 restaurants x 7 flavours = 42 rows.
-      #   A rule of `type: sql` with a `query` and `mustBe`. In the query, write {model} for the table.
-      #   Make it a warning (`severity: warning`): a missing row is worth a look, not a stop.
+    description: One row per day, restaurant and flavour, in portions (one portion is 10 pierogi).
+    authoritativeDefinitions:
+      - type: implementation
+        url: ../models/public/availability.yml
 
-    # TODO 4 · The columns, as the import found them. dbt has no types, so the import guessed `string` everywhere.
-    #   For each column: the right `logicalType` (string, integer, date, timestamp), a `physicalType` as DuckDB
-    #   names it (varchar, integer, date, timestamp with time zone), and `required: true` unless it can be empty.
-    #   To see the data: `uv run dbt show -s availability`, or read models/public/availability.sql.
-    properties:
-      - name: day
-        description: The day the kitchen delivered and the restaurant sold.
-        logicalType: string
-        required: true
-      # restaurant_id is defined once, in definitions/restaurant_id.yaml: its meaning, its type, and an integrity
-      # check that every id exists in Menu. Every contract with a restaurant id can point to the same file.
-      - name: restaurant_id
-        required: true
-        authoritativeDefinitions:
-          - type: definition
-            url: definitions/restaurant_id.yaml
-      - name: restaurant_name
-        logicalType: string
-      # TODO 6 · The same for flavour_id: write definitions/flavour_id.yaml, like restaurant_id's (every flavour
-      #   exists in Menu's flavours), and point to it here instead of the imported lines below.
-      - name: flavour_id
-        description: The flavour, as in Menu (for instance RUS for ruskie).
-        logicalType: string
-        required: true
-      - name: flavour_name
-        logicalType: string
-      - name: portions_delivered
-        description: Portions the kitchen delivered that morning. One portion is 10 pierogi.
-        logicalType: string
-        # TODO 5 · A quality rule on this column: a restaurant never gets 200 portions or more of a flavour.
-        #   quality:
-        #     - name: ...
-        #       type: sql
-        #       query: select max({column}) from {model}
-        #       mustBeLessThan: ...
-      - name: portions_sold
-        description: Portions sold so far that day.
-        logicalType: string
-      - name: portions_left
-        description: Portions delivered minus portions sold.
-        logicalType: string
-        # TODO 5 · Another one: never negative (count the rows where it is, it must be 0).
-      - name: sold_out_at
-        description: When the last portion of the day sold. Empty if the flavour did not sell out.
-        logicalType: string
-      - name: updated_at
-        description: When the latest data behind the row landed.
-        logicalType: string
-
-# TODO 8 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
+# TODO 4 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
 #   A service level with property `freshness`, a `value`, a `unit` (h) and the `element` it is measured on
 #   (availability.updated_at). Add a `description` in words a manager understands.
 slaProperties: []
 
-# Where readers ask questions and report problems. Nothing to change here.
-support:
-  - channel: "#pierogi-availability"
-    tool: teams
-    description: Questions, incidents and requests go to the owner here.
+# TODO 5 · Where readers ask questions and report problems: the Teams channel #pierogi-availability.
+#   One entry with a `channel`, a `tool` (teams) and a `description`.
+support: []
