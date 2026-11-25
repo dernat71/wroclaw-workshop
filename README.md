@@ -69,7 +69,7 @@ The first `uv run` in each folder installs its packages, which takes a minute. W
 
 ## The exercise
 
-**[EXERCISES.md](EXERCISES.md)**: two parts, what to do, where the TODOs are, and when each part is done.
+**[EXERCISES.md](EXERCISES.md)**: the example to walk through (the data product and its contract), then the app to build, step by step.
 
 ## When does the contract run?
 

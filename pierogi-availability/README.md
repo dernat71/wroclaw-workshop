@@ -1,6 +1,7 @@
 # Pierogi Availability (the data product)
 
-A consumer-aligned data product owned by the **Restaurants team** (Agnieszka owns it, Bartek builds it). For every
+The workshop's example: a finished data product, with its tests and its contract, to read and run. A
+consumer-aligned data product owned by the **Restaurants team** (Agnieszka owns it, Bartek builds it). For every
 day, restaurant and flavour: the portions the kitchen delivered, the portions sold, what's left, and when the
 flavour sold out.
 

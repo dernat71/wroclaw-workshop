@@ -1,20 +1,20 @@
 # Exercises
 
-Two parts, about an hour and a half, in pairs on one laptop. Do [the setup](README.md#before-you-start-10-minutes)
-first. [The README](README.md) explains the ideas: what a data contract is here, the workspace, when the contract
-runs.
+About an hour and a half, in pairs on one laptop. Do [the setup](README.md#before-you-start-10-minutes) first.
+[The README](README.md) explains the ideas: what a data contract is here, the workspace, when the contract runs.
 
 | Part | Folder | Time | You | You learn |
 |---|---|---|---|---|
-| [1 · Look at a data product](#part-1--look-at-a-data-product-30-minutes) | `pierogi-availability/` | 30 min | read and run | what a contract is made of, and what each check catches |
+| [1 · The example: a data product and its contract](#part-1--the-example-a-data-product-and-its-contract-30-minutes) | `pierogi-availability/` | 30 min | follow along: the facilitator shows it, you run it too | what a contract is made of, and what each check catches |
 | [2 · Build an app on its output port](#part-2--build-an-app-on-its-output-port-50-minutes) | `availability-app/` | 50 min | write `app.py` (TODO 2.1 to 2.4) | a Streamlit app that reads a product through its contract |
 
 The `solution` branch has the app done: `git diff main solution -- availability-app` if you're stuck.
 
-## Part 1 · Look at a data product (30 minutes)
+## Part 1 · The example: a data product and its contract (30 minutes)
 
-In `pierogi-availability/`. Pierogi Availability is built and has its contract. Nothing to write: read, run, and
-answer the questions.
+In `pierogi-availability/`. Pierogi Availability is a finished example: built, tested, with its contract filled in.
+There is nothing to write. The facilitator walks through it; run the same commands on your laptop and answer the
+questions as you go.
 
 1. **The tests.** Open `models/public/availability.yml` and the `tests/` folder, then build:
    `uv run dbt build`. Sort the checks into three kinds: the shape (the columns and their types, enforced by
@@ -43,12 +43,12 @@ answer the questions.
    Every column is valid and every restaurant is known, yet one test fails. Which one, and what did the product do
    with the Sky Tower's sales? Then `uv run ../mock-snowflake/mock_snowflake.py reset && uv run dbt build`.
 
-**Done when**
+**What to take away**
 
-- [ ] you can say which checks are about the shape, a column, or several tables
-- [ ] you can say what the contract adds to dbt, and who it is for
-- [ ] you can say what stopped the `::varchar`, why the late van turned only the contract red, and why only one test
-  saw the Sky Tower
+- the three kinds of checks (the shape, a column, several tables), and where each lives in dbt
+- what the contract adds to dbt (owner, uses, readers, the promise) and who reads it: the catalog
+- what stopped the `::varchar` (before the build), why the late van turned only the contract red, and why only one
+  test saw the Sky Tower
 
 ## Part 2 · Build an app on its output port (50 minutes)
 
