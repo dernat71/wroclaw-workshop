@@ -10,14 +10,19 @@ profile: pierogi_availability
 vars:
   product: pierogi_availability
 
+# Every model belongs to the product's team (models/groups.yml). Only the output port is public: the models built
+# on the way are private to the team, so no other dbt project may ref them.
 models:
   pierogi_availability:
+    +group: restaurants
     private:
       +schema: private
       +materialized: view
+      +access: private
     public:
       +schema: public
       +materialized: table
+      +access: public
 
 flags:
   send_anonymous_usage_stats: false

@@ -2,8 +2,8 @@ version: 2
 
 # The output port, documented the way most dbt models are today: descriptions and a few tests, no types, no contract.
 #
-# Part 1 hands it over to the data contract (datacontract.yaml). From then on this file is written by
-#   uv run datacontract dbt sync datacontract.yaml
+# Part 1 hands it over to the data contract (contract/availability-v1.odcs.yaml). From then on this file is written by
+#   uv run datacontract dbt sync contract/availability-v1.odcs.yaml
 # which adds the columns' types and the contract's tests here. Change the contract, never this file by hand:
 # the next sync would undo it. Only switching on dbt's enforcement is yours to add (part 1.3).
 

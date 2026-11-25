@@ -1,0 +1,3 @@
+# TODO 6 · A shared definition of a flavour id, like restaurant_id.yaml next to it:
+#   businessName, description, logicalType, physicalType, examples (RUS, MIE), and a quality rule that every
+#   flavour id exists in Menu's flavours (menu_public.flavours).

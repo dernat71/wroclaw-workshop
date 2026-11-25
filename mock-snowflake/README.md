@@ -5,6 +5,7 @@ The workshop's "Snowflake database": one DuckDB file, `krasnal.duckdb`, and the 
 ```sh
 uv run mock_snowflake.py reset     # rebuild: six weeks of history and today up to now
 uv run mock_snowflake.py late      # this morning's van is late: today's batches and sales are gone
+uv run mock_snowflake.py sky       # a seventh restaurant opens: the cash registers know it, the menu not yet
 uv run mock_snowflake.py status    # every schema and table, and how fresh the kitchen data is
 ```
 

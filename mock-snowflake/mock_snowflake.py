@@ -6,6 +6,8 @@ three source-aligned products the workshop starts from, with data up to the curr
 
     uv run mock_snowflake.py reset     rebuild the database: 6 weeks of history, today up to now
     uv run mock_snowflake.py late      this morning's van is late: today's batches have not arrived (yet)
+    uv run mock_snowflake.py sky       a seventh restaurant opens at the Sky Tower: the kitchen and the cash
+                                       registers know it, the menu not yet
     uv run mock_snowflake.py status    what is in the database, and how fresh it is
 
 Every product reads and writes the same file. DuckDB lets one process write at a time, so stop the Streamlit app
@@ -153,6 +155,26 @@ def late():
           "Run `uv run mock_snowflake.py reset` to bring them back.")
 
 
+def sky():
+    con = duckdb.connect(str(DB))
+    con.execute("set TimeZone = 'Europe/Warsaw'")
+    today = datetime.now(TZ).date()
+    # the new restaurant gets the same deliveries and sales as Rynek today: only its id is new
+    con.execute("""
+        insert into kitchen_batches_public.batches
+        select replace(batch_id, '-RYN-', '-SKY-'), 'WRO-SKY', flavour_id, portions, cooked_at, delivered_at, loaded_at
+        from kitchen_batches_public.batches where restaurant_id = 'WRO-RYN' and delivered_at::date = ?
+    """, [today])
+    con.execute("""
+        insert into sales_public.sales
+        select 'WRO-SKY', flavour_id, sold_hour, portions_sold, loaded_at
+        from sales_public.sales where restaurant_id = 'WRO-RYN' and sold_hour::date = ?
+    """, [today])
+    con.close()
+    print("Krasnal Sky Tower (WRO-SKY) opened today: the kitchen delivers it and its cash registers sell, but IT hasn't "
+          "added it to the menu's restaurants yet. Run `uv run mock_snowflake.py reset` to undo.")
+
+
 def status():
     con = duckdb.connect(str(DB), read_only=True)
     con.execute("set TimeZone = 'Europe/Warsaw'")
@@ -172,5 +194,5 @@ def status():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["reset", "late", "status"])
-    {"reset": reset, "late": late, "status": status}[parser.parse_args().command]()
+    parser.add_argument("command", choices=["reset", "late", "sky", "status"])
+    {"reset": reset, "late": late, "sky": sky, "status": status}[parser.parse_args().command]()

@@ -15,7 +15,7 @@ import streamlit as st
 import yaml
 
 PRODUCT = Path(__file__).resolve().parent.parent / "pierogi-availability"
-CONTRACT = PRODUCT / "datacontract.yaml"
+CONTRACT = PRODUCT / "contract" / "availability-v1.odcs.yaml"
 
 
 @st.cache_data(ttl=10)

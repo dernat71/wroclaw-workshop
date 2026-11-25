@@ -1,0 +1,14 @@
+# A shared definition: what a restaurant id is, for every contract that has one.
+businessName: Restaurant
+description: The restaurant, as in Menu (for instance WRO-RYN).
+logicalType: string
+physicalType: varchar
+examples: [WRO-RYN, WRO-NAD]
+quality:
+  - name: every restaurant is a known restaurant
+    description: Each restaurant id exists in Menu's restaurants, the reference list IT publishes.
+    type: sql
+    query: >-
+      select count(*) from {model} as t
+      where not exists (select 1 from menu_public.restaurants as r where r.restaurant_id = t.{column})
+    mustBe: 0

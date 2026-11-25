@@ -5,7 +5,7 @@ version: 2
 
 sources:
   # TODO 2.1 · Declare Pierogi Availability's output port as a source called `pierogi_availability`.
-  #   The producer's contract tells you everything: ../pierogi-availability/datacontract.yaml
+  #   The producer's contract tells you everything: ../pierogi-availability/contract/availability-v1.odcs.yaml
   #   - schema:      where the table lives (the contract's `servers`)
   #   - tables:      one table, `availability` (the contract's `schema`)
   #   - freshness:   the contract promises at most 12 hours (its `slaProperties`). In dbt:
