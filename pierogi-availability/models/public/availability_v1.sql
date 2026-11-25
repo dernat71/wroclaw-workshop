@@ -1,4 +1,4 @@
--- Pierogi Availability: for every restaurant, flavour and day, the portions delivered, sold and left,
+-- Pierogi Availability, version 1: for every restaurant, flavour and day, the portions delivered, sold and left,
 -- and when the flavour sold out. One portion is 10 pierogi.
 with sales as (
     select

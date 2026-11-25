@@ -8,8 +8,18 @@ kitchen. The Restaurants team owns **Pierogi Availability**: the portions each r
 left, per flavour and day. Today you finish its contract, plug a second product onto it, build its app, and then
 the head chefs ask for something that breaks everything.
 
-You won't write SQL today: the models are done. You write a contract (YAML), dbt configuration (YAML) and an app
+You won't write SQL today: the models are done. You write dbt configuration (YAML), a contract (YAML) and an app
 (Python).
+
+## A contract in two halves, written once
+
+| | Where | What | Checked by |
+|---|---|---|---|
+| The technical contract | dbt: `models/public/availability.yml` | columns, types, constraints, tests | `dbt build`, at every build; breaking changes against the last release |
+| The promise around it | `datacontract.yaml` (ODCS) | owner, purpose and uses, who may read it, freshness, support | `datacontract test` (the freshness), the catalog for the rest |
+
+Nothing is written twice. dbt is where the columns and tests already live in this team, so they stay there; the
+contract adds what dbt can't say, and points to dbt for the columns.
 
 ## The workspace
 
@@ -31,7 +41,7 @@ The database follows the platform's layout: one database, a **pair of schemas pe
 |---|---|---|
 | `menu_public`, `kitchen_batches_public`, `sales_public` | IT (`mock_snowflake.py`), the source-aligned products | Pierogi Availability |
 | `pierogi_availability_private` | `pierogi-availability`: what dbt builds on the way | nobody else |
-| `pierogi_availability_public` | `pierogi-availability`: the output port, under the contract | Kitchen Plan, the app |
+| `pierogi_availability_public` | `pierogi-availability`: the output port, `availability_v1` | Kitchen Plan, the app |
 | `kitchen_plan_private`, `kitchen_plan_public` | `kitchen-plan` | the head chefs |
 
 On Snowflake the same split is enforced by roles: Kitchen Plan's role gets the reader role of
@@ -59,23 +69,20 @@ The first `uv run` in each folder installs its packages, which takes a minute. W
 
 ## Part 1 · The producer writes its contract (40 minutes)
 
-In `pierogi-availability/`. The product works and its table is built, but nobody knows what it promises.
+In `pierogi-availability/`. The product works and its table is built, but it promises nothing.
 
-1. **Write the contract.** Open `datacontract.yaml` and fill in TODO 1 to 8: the owner, the
-   purpose and intended uses, the ten columns, three quality rules, the freshness promise. The owner's card from
-   module 2 has most of the answers. Check as you go:
-   ```sh
-   uv run datacontract lint      # is it a valid contract? (reads datacontract.yaml)
-   uv run datacontract test      # does the data keep the promise?
-   ```
-2. **Let dbt enforce it.** Generate dbt's column types and tests from the contract, then switch on enforcement:
-   ```sh
-   uv run datacontract dbt sync datacontract.yaml
-   ```
-   In `models/public/availability.yml`, add `contract: {enforced: true}` under the model's `config:`, and build
-   with `uv run dbt build`.
-3. **Break it on purpose.** In `models/public/availability.sql`, cast `portions_left` to `::varchar` instead of
+1. **The technical contract, in dbt.** In `models/public/availability.yml`: the type and `not_null` constraint of
+   each column (TODO 1.1), three tests (TODO 1.2), then switch on enforcement (TODO 1.3). Build after each step:
+   `uv run dbt build`.
+2. **Break it on purpose.** In `models/public/availability_v1.sql`, cast `portions_left` to `::varchar` instead of
    `::integer` and build again. What stops, and when? Put it back.
+3. **The promise around it, in the contract.** In `datacontract.yaml`, TODO 1 to 6: the owner, the purpose and
+   intended uses, who may read it, the freshness promise, where to ask. The owner's card from module 2 has most of
+   the answers. Then:
+   ```sh
+   uv run datacontract lint      # is it a valid contract?
+   uv run datacontract test      # does the data keep the promise? (the freshness, against the table)
+   ```
 4. **The van is late.** Make this morning's delivery disappear, rebuild, and test the contract again:
    ```sh
    uv run ../mock-snowflake/mock_snowflake.py late
@@ -83,6 +90,7 @@ In `pierogi-availability/`. The product works and its table is built, but nobody
    uv run datacontract test
    uv run ../mock-snowflake/mock_snowflake.py reset && uv run dbt build     # back to normal
    ```
+   dbt is green and the contract is red: the data is valid, it's just not the data the readers were promised.
 
 ## Part 2 · The consumer reads through the contract (20 minutes)
 
@@ -90,14 +98,11 @@ In `kitchen-plan/`. The Kitchen team plans tomorrow's cooking from the last four
 Pierogi Availability to do so. Its models are done; `uv run dbt build` fails because it doesn't know where
 Pierogi Availability is.
 
-1. **Declare the output port.** In `models/sources.yml` (TODO 2.1), declare Pierogi Availability's public table
-   as a source, with the freshness the contract promises. Read the producer's contract for the answers, not its
-   code. Then `uv run dbt build` and `uv run dbt source freshness`.
-2. **Check the promise yourself.** A consumer can test the producer's contract too:
-   ```sh
-   uv run datacontract test ../pierogi-availability/datacontract.yaml
-   ```
-3. **See the plan:** `uv run dbt show -s cooking_plan`.
+1. **Declare the output port.** In `models/sources.yml` (TODO 2.1), declare Pierogi Availability's table as a
+   source, with the freshness the contract promises. Read the producer's `datacontract.yaml` for where and how
+   fresh, and its dbt YAML for the columns, never its SQL. Then `uv run dbt build` and
+   `uv run dbt source freshness`.
+2. **See the plan:** `uv run dbt show -s cooking_plan`.
 
 ## Part 3 · An app on the output port (35 minutes)
 
@@ -119,61 +124,55 @@ Change the purpose in the contract and reload the page: the app follows the cont
 
 The head chefs ask for availability **in pierogi, not portions**. One portion is 10 pierogi.
 
-1. **Bartek's quick fix.** In `pierogi-availability/`, multiply by 10 and keep the column names, "so nobody has to
-   change anything":
+0. **Record what readers rely on today.** In `pierogi-availability/`:
+   `uv run dbt parse --target-path published`. On the platform, this is the manifest of the last release, kept
+   by CI; every change is compared with it.
+1. **Bartek's quick fix.** Multiply by 10 and keep the column names, "so nobody has to change anything":
    ```sh
-   cp changes/availability_quick_fix.sql models/public/availability.sql
-   uv run dbt build
-   uv run datacontract test
+   cp changes/availability_quick_fix.sql models/public/availability_v1.sql
+   uv run dbt build -s state:modified+ --state published
    cd ../kitchen-plan && uv run dbt build && cd ../pierogi-availability
    ```
-   Does dbt's enforced contract stop it? What does? What would the kitchen have cooked tomorrow? Then undo it:
-   `git checkout models/public/availability.sql` and `uv run dbt build`.
-2. **Do it properly: v2 next to v1.**
-   1. Copy `datacontract.yaml` to `datacontract-v2.yaml`: v2's contract, next to v1's. In v2: version
-      `2.0.0`, `physicalName: availability_v2`, the three columns become `pierogi_delivered`, `pierogi_sold`
-      and `pierogi_left` (and the 200 rule becomes 2000).
-   2. Ask the tool what this does to readers:
-      `uv run datacontract breaking datacontract.yaml datacontract-v2.yaml`
-   3. Add the model: `cp changes/availability_v2.sql models/public/`.
-   4. Tell dbt there are two versions. In `models/public/availability.yml`, right under `- name: availability`:
+   The names and types didn't change, so the enforced contract lets it through. What catches it? What would the
+   kitchen have cooked tomorrow? Undo it: `git checkout models/public/availability_v1.sql`.
+2. **Bartek renames the columns.** Copy `changes/availability_v2.sql` over `models/public/availability_v1.sql`,
+   rename the three `portions_…` columns to `pierogi_…` in the YAML too, and run
+   `uv run dbt build -s state:modified+ --state published`. What does dbt say? Undo it:
+   `git checkout models/`.
+3. **Do it properly: v2 next to v1.**
+   1. Add the model: `cp changes/availability_v2.sql models/public/`.
+   2. Declare version 2 in `models/public/availability.yml`, and give v1 its end date:
       ```yaml
-          latest_version: 1                # v1 stays the default until its readers have moved
           versions:
             - v: 1
-              defined_in: availability     # v1's SQL stays in availability.sql
-              config:
-                alias: availability        # and v1 keeps its table name: readers see no change
-              deprecation_date: TODO       # when v1 goes away: give readers time to move
-            - v: 2                         # availability_v2.sql, table availability_v2
+              deprecation_date: TODO     # when v1 goes away: give readers time to move
+            - v: 2                       # table availability_v2, from availability_v2.sql
+              columns:
+                - include: all
+                  exclude: [portions_delivered, portions_sold, portions_left]
+                - name: pierogi_delivered
+                  # TODO: data_type, not_null, and the test, in pierogi now
+                - name: pierogi_sold
+                - name: pierogi_left
       ```
-   5. Sync v2's contract into dbt:
-      ```sh
-      uv run datacontract dbt sync datacontract-v2.yaml
-      ```
-      The sync points `latest_version` at 2: put it back to 1. (`datacontract.yaml` stays v1's contract, already
-      synced in part 1. From now on the tool only syncs files named with their version, like `datacontract-v2.yaml`.)
-      Then build and test both versions:
-      ```sh
-      uv run dbt build
-      uv run datacontract test
-      uv run datacontract test datacontract-v2.yaml
-      ```
-   6. In v1's contract (`datacontract.yaml`), set `status: deprecated`.
-3. **The consumer moves, when it's ready.** In `kitchen-plan/`, `uv run dbt build` is still green: it reads v1.
+      Keep `latest_version: 1`: v1 stays the default until its readers have moved.
+   3. `uv run dbt build -s state:modified+ --state published`: adding a version breaks nobody.
+   4. In `datacontract.yaml`: version `2.0.0`, a second table `availability_v2` under `schema:` (in pierogi), its
+      own freshness promise, and v1's description says when it retires. Then `uv run datacontract lint` and
+      `uv run datacontract test`.
+4. **The consumer moves, when it's ready.** In `kitchen-plan/`, `uv run dbt build` is still green: it reads v1.
    To move, add the `availability_v2` table to `models/sources.yml`, then
    `cp changes/recent_days_on_v2.sql models/private/recent_days.sql` and build. And the app: what would you
    change?
-4. **Retire v1.** When can the Restaurants team drop it, and how do they know nobody reads it any more?
+5. **Retire v1.** When can the Restaurants team drop it, and how do they know nobody reads it any more?
 
 ## Debrief
 
-- What did dbt's enforced contract catch, and what did it miss? What did the ODCS contract add?
-- Who runs `datacontract test`, and when: the producer before publishing, the consumer, the platform every hour?
-- The quick fix kept the names and types. Which line of the contract would have made the head chefs' request
-  visible as a breaking change?
-- On Snowflake, what changes? Schemas and roles do the separation, `dbt build` runs in a job per product, the app
-  runs in Streamlit in Snowflake with the owner's rights.
+- What did dbt catch, and when: a wrong type, a renamed column, the quick fix? What did nothing catch but a test?
+- What does `datacontract.yaml` add that dbt can't say? Where would readers find it on the platform?
+- The contract was red while dbt was green (the late van). Whose problem is that, and who hears about it first?
+- On Snowflake, what changes? Schemas and roles do the separation, the CI job keeps the last release's manifest,
+  the app runs in Streamlit in Snowflake with the owner's rights.
 
 ## When something goes wrong
 
@@ -181,6 +180,7 @@ The head chefs ask for availability **in pierogi, not portions**. One portion is
   finish. The app opens the file for a split second per query, so a retry works.
 - **The data looks old**, or today is empty: `uv run mock_snowflake.py reset` in `mock-snowflake/`, then
   `uv run dbt build` in each dbt project.
+- **dbt doesn't see a file you just added or renamed**: `uv run dbt build --no-partial-parse`.
 - **Lost?** The `solution` branch has parts 1 to 3 done: `git diff main solution -- pierogi-availability`.
 
 ## Commands
@@ -191,8 +191,8 @@ The head chefs ask for availability **in pierogi, not portions**. One portion is
 | dbt projects | `uv run dbt build` | build the models and run the tests |
 | | `uv run dbt show -s <model>` | look at a model's rows |
 | | `uv run dbt source freshness` | check the sources' freshness |
-| producer | `uv run datacontract lint` | is `datacontract.yaml` valid ODCS? |
-| | `uv run datacontract test` | does the data keep the contract? |
-| | `uv run datacontract dbt sync datacontract.yaml` | write the contract's types and tests into dbt |
-| | `uv run datacontract breaking <old> <new>` | what does a change do to readers? |
+| producer | `uv run dbt parse --target-path published` | record the current release |
+| | `uv run dbt build -s state:modified+ --state published` | build what changed since, and check for breaking changes |
+| | `uv run datacontract lint` | is `datacontract.yaml` valid ODCS? |
+| | `uv run datacontract test` | does the data keep the promise (freshness)? |
 | app | `uv run streamlit run app.py` | run the app on http://localhost:8501 |

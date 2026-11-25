@@ -1,18 +1,21 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json
-# The data contract of Pierogi Availability's output port, in the Open Data Contract Standard (ODCS v3.2).
-# It is the promise the Restaurants team makes to every reader of the table. Fill in the TODOs, then run:
+# The data contract of Pierogi Availability, in the Open Data Contract Standard (ODCS v3.2).
+#
+# dbt already holds the technical contract (models/public/availability.yml): columns, types, constraints and tests,
+# enforced at every build. This file holds the rest of the promise, what dbt can't say: who owns the product, what
+# it is for, who may read it, how fresh it is, where to ask. On the platform, the catalog shows it to every reader.
+#
+# Fill in the TODOs, then run:
 #   uv run datacontract lint     is it a valid contract?
-#   uv run datacontract test     does the data keep the promise?
-# (both read datacontract.yaml in the folder you run them from)
+#   uv run datacontract test     does the data keep the promise? (it checks the freshness against the table)
 # The standard: https://bitol-io.github.io/open-data-contract-standard/
-# VS Code completes and checks this file with the YAML extension (Red Hat).
 
 apiVersion: v3.2.0
 kind: DataContract
 id: krasnal-pierogi-availability
 name: Pierogi Availability
 version: 1.0.0
-status: draft # TODO 8 · `active` once the contract tests green
+status: draft # TODO 6 · `active` once lint and test are green
 domain: restaurants
 dataProduct: pierogi_availability
 
@@ -23,11 +26,16 @@ team:
   members: []
 
 # TODO 2 · Why it exists, what readers may use it for, and what it is not for.
-#   Module 2's owner card has the answers: purpose, intended uses (access), not in scope.
+#   Module 2's owner card has the answers: purpose, intended uses, not in scope.
 description:
   purpose: TODO
   usage: TODO
   limitations: TODO
+
+# TODO 3 · Who may read it, and for what. On Snowflake, readers get the product's reader role:
+#   PIEROGI_AVAILABILITY_READER, with `access: read`. Describe the intended uses in its description,
+#   and who approves a new reader (`firstLevelApprovers`: the owner).
+roles: []
 
 # Where the output port lives: the product's public schema in the mock Snowflake. Nothing to change here.
 servers:
@@ -36,59 +44,21 @@ servers:
     database: ../mock-snowflake/krasnal.duckdb
     schema: pierogi_availability_public
 
+# What readers read. The columns, types and tests are in dbt: this only names the table and points to them.
 schema:
-  - name: availability
-    physicalName: availability
+  - name: availability_v1
+    physicalName: availability_v1
     physicalType: table
-    description: One row per day, restaurant and flavour.
-    quality:
-      - name: one row per day, restaurant and flavour
-        metric: duplicateValues
-        arguments:
-          properties: [day, restaurant_id, flavour_id]
-        mustBe: 0
-      # TODO 6 · Today, every restaurant has every flavour: 6 restaurants x 7 flavours = 42 rows.
-      #   A rule of `type: sql` with a `query` and `mustBe`. In the query, write {model} for the table.
-      #   Make it a warning (`severity: warning`): a missing row is worth a look, not a stop.
+    description: Version 1. One row per day, restaurant and flavour, in portions (one portion is 10 pierogi).
+    authoritativeDefinitions:
+      - type: implementation
+        url: models/public/availability.yml
 
-    properties:
-      # The first column is done, as an example.
-      - name: day
-        logicalType: date
-        physicalType: date
-        required: true
-        description: The day the kitchen delivered and the restaurant sold.
-
-      # TODO 3 · The nine other columns, like `day` above. For each one:
-      #   logicalType   string, integer, date or timestamp
-      #   physicalType  as DuckDB names it: varchar, integer, date, timestamp with time zone
-      #   required      true, unless the column can be empty
-      #   description   one sentence a reader needs (what is a portion? when is it empty?)
-      #   To see the data: `uv run dbt show -s availability`, or read models/public/availability.sql.
-      - name: restaurant_id
-      - name: restaurant_name
-      - name: flavour_id
-      - name: flavour_name
-      - name: portions_delivered
-        # TODO 4 · A quality rule on this column: a restaurant never gets more than 200 portions of a flavour.
-        #   quality:
-        #     - name: ...
-        #       type: sql
-        #       query: select max({column}) from {model}
-        #       mustBeLessThan: ...
-      - name: portions_sold
-      - name: portions_left
-        # TODO 5 · Another one: portions left are never negative (count the rows where it is, it must be 0).
-      - name: sold_out_at
-      - name: updated_at
-
-# TODO 7 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
+# TODO 4 · The promise on time. Managers open the report at 7:00, so the data is never more than 12 hours old.
 #   A service level with property `freshness`, a `value`, a `unit` (h) and the `element` it is measured on
-#   (availability.updated_at). Add a `description` in words a manager understands.
+#   (availability_v1.updated_at). Add a `description` in words a manager understands.
 slaProperties: []
 
-# Where readers ask questions and report problems. Nothing to change here.
-support:
-  - channel: "#pierogi-availability"
-    tool: teams
-    description: Questions, incidents and requests go to the owner here.
+# TODO 5 · Where readers ask questions and report problems: the Teams channel #pierogi-availability.
+#   One entry with a `channel`, a `tool` (teams) and a `description`.
+support: []
