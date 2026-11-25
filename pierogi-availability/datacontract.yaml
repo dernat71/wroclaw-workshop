@@ -1,7 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json
 # The data contract of Pierogi Availability's output port, in the Open Data Contract Standard (ODCS v3.2).
 # It is the promise the Restaurants team makes to every reader of the table. Fill in the TODOs, then run:
-#   uv run datacontract lint contract/availability.v1.odcs.yaml    is it a valid contract?
-#   uv run datacontract test contract/availability.v1.odcs.yaml    does the data keep the promise?
+#   uv run datacontract lint     is it a valid contract?
+#   uv run datacontract test     does the data keep the promise?
+# (both read datacontract.yaml in the folder you run them from)
 # The standard: https://bitol-io.github.io/open-data-contract-standard/
 # VS Code completes and checks this file with the YAML extension (Red Hat).
 

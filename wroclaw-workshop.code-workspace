@@ -8,7 +8,7 @@
   ],
   "settings": {
     "yaml.schemas": {
-      "https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json": "*.odcs.yaml"
+      "https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json": ["datacontract.yaml", "datacontract-v*.yaml"]
     },
     "files.exclude": {
       "**/.venv": true,

@@ -1,7 +1,7 @@
 version: 2
 
 # The output port's dbt description. Part 1.3: let the data contract write the columns, types and tests here
-#   uv run datacontract dbt sync contract/availability.v1.odcs.yaml
+#   uv run datacontract dbt sync datacontract.yaml
 # then switch on dbt's contract enforcement under the model's `config:` (dbt then refuses to build a table
 # whose column names or types differ from the contract):
 #   config:

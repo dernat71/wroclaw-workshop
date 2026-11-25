@@ -18,7 +18,7 @@ changes/                      part 4: moving to Pierogi Availability v2
 uv run dbt build
 uv run dbt source freshness
 uv run dbt show -s cooking_plan
-uv run datacontract test ../pierogi-availability/contract/availability.v1.odcs.yaml    # the producer's promise
+uv run datacontract test ../pierogi-availability/datacontract.yaml    # the producer's promise
 ```
 
 The exercise is in the workshop's [README](../README.md), parts 2 and 4.

@@ -61,16 +61,16 @@ The first `uv run` in each folder installs its packages, which takes a minute. W
 
 In `pierogi-availability/`. The product works and its table is built, but nobody knows what it promises.
 
-1. **Write the contract.** Open `contract/availability.v1.odcs.yaml` and fill in TODO 1 to 8: the owner, the
+1. **Write the contract.** Open `datacontract.yaml` and fill in TODO 1 to 8: the owner, the
    purpose and intended uses, the ten columns, three quality rules, the freshness promise. The owner's card from
    module 2 has most of the answers. Check as you go:
    ```sh
-   uv run datacontract lint contract/availability.v1.odcs.yaml    # is it a valid contract?
-   uv run datacontract test contract/availability.v1.odcs.yaml    # does the data keep the promise?
+   uv run datacontract lint      # is it a valid contract? (reads datacontract.yaml)
+   uv run datacontract test      # does the data keep the promise?
    ```
 2. **Let dbt enforce it.** Generate dbt's column types and tests from the contract, then switch on enforcement:
    ```sh
-   uv run datacontract dbt sync contract/availability.v1.odcs.yaml
+   uv run datacontract dbt sync datacontract.yaml
    ```
    In `models/public/availability.yml`, add `contract: {enforced: true}` under the model's `config:`, and build
    with `uv run dbt build`.
@@ -80,7 +80,7 @@ In `pierogi-availability/`. The product works and its table is built, but nobody
    ```sh
    uv run ../mock-snowflake/mock_snowflake.py late
    uv run dbt build
-   uv run datacontract test contract/availability.v1.odcs.yaml
+   uv run datacontract test
    uv run ../mock-snowflake/mock_snowflake.py reset && uv run dbt build     # back to normal
    ```
 
@@ -95,7 +95,7 @@ Pierogi Availability is.
    code. Then `uv run dbt build` and `uv run dbt source freshness`.
 2. **Check the promise yourself.** A consumer can test the producer's contract too:
    ```sh
-   uv run datacontract test ../pierogi-availability/contract/availability.v1.odcs.yaml
+   uv run datacontract test ../pierogi-availability/datacontract.yaml
    ```
 3. **See the plan:** `uv run dbt show -s cooking_plan`.
 
@@ -124,20 +124,21 @@ The head chefs ask for availability **in pierogi, not portions**. One portion is
    ```sh
    cp changes/availability_quick_fix.sql models/public/availability.sql
    uv run dbt build
-   uv run datacontract test contract/availability.v1.odcs.yaml
+   uv run datacontract test
    cd ../kitchen-plan && uv run dbt build && cd ../pierogi-availability
    ```
    Does dbt's enforced contract stop it? What does? What would the kitchen have cooked tomorrow? Then undo it:
    `git checkout models/public/availability.sql` and `uv run dbt build`.
 2. **Do it properly: v2 next to v1.**
-   1. Copy `contract/availability.v1.odcs.yaml` to `contract/availability.v2.odcs.yaml`. In v2: version
+   1. Copy `datacontract.yaml` to `datacontract-v2.yaml`: v2's contract, next to v1's. In v2: version
       `2.0.0`, `physicalName: availability_v2`, the three columns become `pierogi_delivered`, `pierogi_sold`
       and `pierogi_left` (and the 200 rule becomes 2000).
    2. Ask the tool what this does to readers:
-      `uv run datacontract breaking contract/availability.v1.odcs.yaml contract/availability.v2.odcs.yaml`
+      `uv run datacontract breaking datacontract.yaml datacontract-v2.yaml`
    3. Add the model: `cp changes/availability_v2.sql models/public/`.
    4. Tell dbt there are two versions. In `models/public/availability.yml`, right under `- name: availability`:
       ```yaml
+          latest_version: 1                # v1 stays the default until its readers have moved
           versions:
             - v: 1
               defined_in: availability     # v1's SQL stays in availability.sql
@@ -146,14 +147,19 @@ The head chefs ask for availability **in pierogi, not portions**. One portion is
               deprecation_date: TODO       # when v1 goes away: give readers time to move
             - v: 2                         # availability_v2.sql, table availability_v2
       ```
-   5. Sync both contracts, **v2 first**, then build and test:
+   5. Sync v2's contract into dbt:
       ```sh
-      uv run datacontract dbt sync contract/availability.v2.odcs.yaml
-      uv run datacontract dbt sync contract/availability.v1.odcs.yaml
-      uv run dbt build
-      uv run datacontract test contract/availability.v2.odcs.yaml
+      uv run datacontract dbt sync datacontract-v2.yaml
       ```
-   6. In the v1 contract, set `status: deprecated`.
+      The sync points `latest_version` at 2: put it back to 1. (`datacontract.yaml` stays v1's contract, already
+      synced in part 1. From now on the tool only syncs files named with their version, like `datacontract-v2.yaml`.)
+      Then build and test both versions:
+      ```sh
+      uv run dbt build
+      uv run datacontract test
+      uv run datacontract test datacontract-v2.yaml
+      ```
+   6. In v1's contract (`datacontract.yaml`), set `status: deprecated`.
 3. **The consumer moves, when it's ready.** In `kitchen-plan/`, `uv run dbt build` is still green: it reads v1.
    To move, add the `availability_v2` table to `models/sources.yml`, then
    `cp changes/recent_days_on_v2.sql models/private/recent_days.sql` and build. And the app: what would you
@@ -185,8 +191,8 @@ The head chefs ask for availability **in pierogi, not portions**. One portion is
 | dbt projects | `uv run dbt build` | build the models and run the tests |
 | | `uv run dbt show -s <model>` | look at a model's rows |
 | | `uv run dbt source freshness` | check the sources' freshness |
-| producer | `uv run datacontract lint <contract>` | is the contract valid ODCS? |
-| | `uv run datacontract test <contract>` | does the data keep the contract? |
-| | `uv run datacontract dbt sync <contract>` | write the contract's types and tests into dbt |
+| producer | `uv run datacontract lint` | is `datacontract.yaml` valid ODCS? |
+| | `uv run datacontract test` | does the data keep the contract? |
+| | `uv run datacontract dbt sync datacontract.yaml` | write the contract's types and tests into dbt |
 | | `uv run datacontract breaking <old> <new>` | what does a change do to readers? |
 | app | `uv run streamlit run app.py` | run the app on http://localhost:8501 |
