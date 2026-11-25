@@ -1,6 +1,0 @@
-# The team that owns this product, as dbt knows it.
-groups:
-  - name: kitchen
-    owner:
-      name: Head chefs, Kitchen team
-      email: kitchen@krasnal.example

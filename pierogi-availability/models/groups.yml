@@ -1,6 +1,0 @@
-# The team that owns this product, as dbt knows it: the same team as in the data contract (team).
-groups:
-  - name: restaurants
-    owner:
-      name: Agnieszka, Restaurants team
-      email: agnieszka@krasnal.example

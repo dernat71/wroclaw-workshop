@@ -25,7 +25,7 @@ domain: restaurants
 dataProduct: pierogi_availability
 
 # TODO 1 · The import knows the team, not the people: Agnieszka is the owner, Bartek builds it.
-#   Each member has a username (an email), a name and a role. (In dbt, the same team is the group `restaurants`.)
+#   Each member has a username (an email), a name and a role.
 team:
   name: Restaurants team
   members: []
