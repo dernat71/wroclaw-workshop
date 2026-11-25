@@ -1,52 +1,33 @@
 version: 2
 
-# The output port's technical contract, which dbt enforces at every build: column names, types, constraints and
-# tests. The rest of the promise (who owns it, what for, who may read it, how fresh it is) is in datacontract.yaml.
+# The output port, documented the way most dbt models are today: descriptions and a few tests, no types, no contract.
 #
-# The output port is versioned from day one: version 1 is the table availability_v1, built from availability_v1.sql.
-# A breaking change becomes version 2, next to it (part 4).
+# Part 1 hands it over to the data contract (datacontract.yaml). From then on this file is written by
+#   uv run datacontract dbt sync datacontract.yaml
+# which adds the columns' types and the contract's tests here. Change the contract, never this file by hand:
+# the next sync would undo it. Only switching on dbt's enforcement is yours to add (part 1.3).
 
 models:
   - name: availability
     description: For every day, restaurant and flavour, the portions delivered, sold and left. One portion is 10 pierogi.
-    latest_version: 1
-    versions:
-      - v: 1
-    config:
-      contract:
-        enforced: false # TODO 1.3 · true: dbt then refuses to build a table that differs from the columns below
-
     columns:
-      # The first column is done, as an example.
       - name: day
         description: The day the kitchen delivered and the restaurant sold.
-        data_type: date
-        constraints:
-          - type: not_null
-
-      # TODO 1.1 · For each column below: its `data_type` (as DuckDB names it: varchar, integer, date,
-      #   timestamp with time zone) and, unless it can be empty, a `not_null` constraint like `day` above.
-      #   To see the data: `uv run dbt show -s availability`, or read models/public/availability_v1.sql.
+        data_tests: [not_null]
       - name: restaurant_id
         description: The restaurant, as in Menu (for instance WRO-RYN).
-        # TODO 1.2 · A test: only the six restaurants are allowed. dbt's `accepted_values`:
-        #   data_tests:
-        #     - accepted_values:
-        #         arguments:
-        #           values: [WRO-RYN, WRO-NAD, WRO-OLB, WRO-KRZ, WRO-PSP, WRO-FAB]
+        data_tests: [not_null]
       - name: restaurant_name
       - name: flavour_id
         description: The flavour, as in Menu (for instance RUS for ruskie).
+        data_tests: [not_null]
       - name: flavour_name
       - name: portions_delivered
         description: Portions the kitchen delivered that morning. One portion is 10 pierogi.
-        # TODO 1.2 · A test: a restaurant never gets 200 portions or more of a flavour in a day.
-        #   The project has a generic test for it, `less_than`, with one argument: `value`.
       - name: portions_sold
         description: Portions sold so far that day.
       - name: portions_left
         description: Portions delivered minus portions sold.
-        # TODO 1.2 · A test: never negative. The generic test is `not_negative`, without arguments.
       - name: sold_out_at
         description: When the last portion of the day sold. Empty if the flavour did not sell out.
       - name: updated_at

@@ -1,5 +1,5 @@
 -- Bartek's quick fix: the head chefs want pierogi, so multiply by 10 and keep the column names,
--- "so nobody has to change anything". Copy it over models/public/availability_v1.sql and see what happens.
+-- "so nobody has to change anything". Copy it over models/public/availability.sql and see what happens.
 with sales as (
     select
         s.restaurant_id,

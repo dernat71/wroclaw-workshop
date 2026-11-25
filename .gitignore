@@ -20,6 +20,3 @@ dbt_packages/
 .DS_Store
 .idea/
 *.swp
-
-# dbt state of the last release of a product (part 4)
-published/

@@ -4,7 +4,7 @@ A consumer-aligned data product owned by the **Kitchen team**: how many portions
 tomorrow, per restaurant. It takes the usual sales of the last four same weekdays from Pierogi Availability, and
 adds a margin when the flavour sold out (a sold-out day hides demand).
 
-It reads Pierogi Availability's **output port** (`pierogi_availability_public.availability_v1`) as a dbt source,
+It reads Pierogi Availability's **output port** (`pierogi_availability_public.availability`) as a dbt source,
 never its private schema, and builds its own pair of schemas.
 
 ```
@@ -16,8 +16,9 @@ changes/                      part 4: moving to Pierogi Availability v2
 
 ```sh
 uv run dbt build
-uv run dbt source freshness       # does the producer keep its freshness promise?
+uv run dbt source freshness
 uv run dbt show -s cooking_plan
+uv run datacontract test ../pierogi-availability/datacontract.yaml    # the producer's promise
 ```
 
 The exercise is in the workshop's [README](../README.md), parts 2 and 4.
