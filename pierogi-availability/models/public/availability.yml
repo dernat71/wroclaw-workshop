@@ -10,42 +10,68 @@ models:
     description: For every day, restaurant and flavour, the portions delivered, sold and left. One portion is 10 pierogi.
     config:
       contract:
-        enforced: false # TODO 1.3 · true: dbt then refuses to build a table that differs from the columns below
+        enforced: true
 
     columns:
-      # The first column is done, as an example.
       - name: day
         description: The day the kitchen delivered and the restaurant sold.
         data_type: date
         constraints:
           - type: not_null
-
-      # TODO 1.1 · For each column below: its `data_type` (as DuckDB names it: varchar, integer, date,
-      #   timestamp with time zone) and, unless it can be empty, a `not_null` constraint like `day` above.
-      #   To see the data: `uv run dbt show -s availability`, or read models/public/availability.sql.
       - name: restaurant_id
         description: The restaurant, as in Menu (for instance WRO-RYN).
-        # An integrity check, done as an example: every restaurant exists in Menu, the reference list IT publishes.
+        data_type: varchar
+        constraints:
+          - type: not_null
         data_tests:
           - relationships:
               arguments:
                 to: source('menu', 'restaurants')
                 field: restaurant_id
       - name: restaurant_name
+        data_type: varchar
+        constraints:
+          - type: not_null
       - name: flavour_id
         description: The flavour, as in Menu (for instance RUS for ruskie).
-        # TODO 1.2 · The same check for flavours: every flavour exists in Menu's flavours.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('menu', 'flavours')
+                field: flavour_id
       - name: flavour_name
+        data_type: varchar
+        constraints:
+          - type: not_null
       - name: portions_delivered
         description: Portions the kitchen delivered that morning. One portion is 10 pierogi.
-        # TODO 1.2 · A test: a restaurant never gets 200 portions or more of a flavour in a day.
-        #   The project has a generic test for it, `less_than`, with one argument: `value`.
+        data_type: integer
+        constraints:
+          - type: not_null
+        data_tests:
+          - less_than:
+              arguments:
+                value: 200
       - name: portions_sold
         description: Portions sold so far that day.
+        data_type: integer
+        constraints:
+          - type: not_null
       - name: portions_left
         description: Portions delivered minus portions sold.
-        # TODO 1.2 · A test: never negative. The generic test is `not_negative`, without arguments.
+        data_type: integer
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_negative
       - name: sold_out_at
         description: When the last portion of the day sold. Empty if the flavour did not sell out.
+        data_type: timestamp with time zone
       - name: updated_at
         description: When the latest data behind the row landed.
+        data_type: timestamp with time zone
+        constraints:
+          - type: not_null

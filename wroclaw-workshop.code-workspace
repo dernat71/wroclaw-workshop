@@ -1,10 +1,21 @@
 {
   "folders": [
-    { "name": "workshop", "path": "." },
-    { "name": "mock-snowflake", "path": "mock-snowflake" },
-    { "name": "pierogi-availability (producer)", "path": "pierogi-availability" },
-    { "name": "kitchen-plan (consumer)", "path": "kitchen-plan" },
-    { "name": "availability-app (Streamlit)", "path": "availability-app" }
+    {
+      "name": "workshop",
+      "path": "."
+    },
+    {
+      "name": "mock-snowflake",
+      "path": "mock-snowflake"
+    },
+    {
+      "name": "pierogi-availability (the data product)",
+      "path": "pierogi-availability"
+    },
+    {
+      "name": "availability-app (Streamlit)",
+      "path": "availability-app"
+    }
   ],
   "settings": {
     "yaml.schemas": {
@@ -19,6 +30,9 @@
     "python.terminal.activateEnvironment": false
   },
   "extensions": {
-    "recommendations": ["ms-python.python", "redhat.vscode-yaml"]
+    "recommendations": [
+      "ms-python.python",
+      "redhat.vscode-yaml"
+    ]
   }
 }
