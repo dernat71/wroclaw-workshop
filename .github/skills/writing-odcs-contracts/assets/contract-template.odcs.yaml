@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json
+# The data contract of <Product name>'s output port, version 1, in the Open Data Contract Standard (ODCS v3.2).
+#
+# The metadata half of the data contract: what the product is, who owns it, who may read it, where it lives, how
+# fresh it is, where to ask. The other half, the tests (columns, types, quality), lives in dbt.
+
+apiVersion: v3.2.0
+kind: DataContract
+id: krasnal-<product>
+name: <Product name>
+version: 1.0.0
+status: draft
+domain: <domain>
+tags: [<product>, <domain>]
+
+team:
+  name: <Team name>
+  members:
+    - username: <owner email>
+      name: <Owner>
+      role: owner
+    - username: <builder email>
+      name: <Builder>
+      role: developer
+
+description:
+  purpose: >-
+    <The decision it serves, who makes it, and the grain.>
+  usage: >-
+    <The agreed uses, by whom, with their conditions. Read the public table, never the private schema.>
+  limitations: >-
+    <What it is not for, known gaps, personal data or not, units.>
+
+roles:
+  - role: <PRODUCT>_READER
+    access: read
+    description: <The uses this role is granted for.>
+    firstLevelApprovers: <Owner>
+
+servers:
+  - server: mock-snowflake
+    type: duckdb
+    database: ../mock-snowflake/krasnal.duckdb
+    schema: <product>_public
+
+schema:
+  - name: <table>
+    physicalName: <table>
+    physicalType: table
+    description: <One row per ...>
+    authoritativeDefinitions:
+      - type: implementation
+        url: ../models/public/<table>.yml
+      - type: transformationImplementation
+        url: ../models/public/<table>.sql
+
+slaProperties:
+  - property: freshness
+    value: <n>
+    unit: h
+    element: <table>.<timestamp column>
+    description: <When readers need it, in their words.>
+  - property: frequency
+    value: 1
+    unit: d
+    description: <When it is rebuilt.>
+
+support:
+  - channel: "<#channel>"
+    tool: teams
+    scope: issues
+    description: <Who answers, and who covers when they are away.>

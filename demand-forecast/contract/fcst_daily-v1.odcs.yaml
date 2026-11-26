@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json
+# The data contract of Demand Forecast's output port, version 1, in the Open Data Contract Standard (ODCS v3.2).
+#
+# The metadata half of the data contract: what the product is, who owns it, who may read it, where it lives, how
+# fresh it is, where to ask. The other half, the tests (columns, types, quality), belongs in dbt
+# (models/public/fcst_daily.yml, not written yet) and is not repeated here.
+#
+# Sources: docs/teams-thread.md (owner, uses, deadline, support), orchestration/schedule.yml (schedule, builder's
+# email), models/public/fcst_daily.sql and dbt_project.yml (method, horizon, history), profiles.yml (server).
+#
+# From demand-forecast/:
+#   uv run datacontract lint contract/fcst_daily-v1.odcs.yaml    is it a valid contract?
+#   uv run datacontract test contract/fcst_daily-v1.odcs.yaml    is the data as fresh as promised?
+
+apiVersion: v3.2.0
+kind: DataContract
+id: krasnal-demand-forecast
+name: Demand Forecast
+version: 1.0.0
+status: active
+domain: kitchen
+tags: [demand-forecast, kitchen, forecast]
+
+team:
+  name: Kitchen team
+  members:
+    - username: tomek@krasnal.example
+      name: Tomek
+      role: owner
+    - username: piotr@krasnal.example
+      name: Piotr
+      role: developer
+
+description:
+  purpose: >-
+    For the central kitchen's night shift: decide at 3:45 how much dough to start for the 6:00 van, so restaurants
+    sell out less and the kitchen throws away less. The portions each restaurant is expected to sell, per flavour,
+    for each of the next 7 days. One row per forecast day, restaurant and flavour.
+  usage: >-
+    The night shift plans the morning's production from it. Marketing may use it to plan flavour-of-the-week
+    promotions, per restaurant and flavour, and tells Tomek before pushing a flavour. Restaurant managers may read it
+    to see the coming days, but must not order from it: the kitchen decides what goes in the van.
+    Read the public table, never the private schema.
+  limitations: >-
+    Not for finance or budgeting: it is 7 days ahead and in portions, not money (Restaurant P&L owns money).
+    Method: the average of the same weekday over the last 4 weeks, plus 15% for a flavour that sold out in that
+    window, since sold-out days hide part of the demand. It knows nothing about weather or match days yet. A new
+    restaurant or flavour has no forecast until it has sales history. No personal data. Units: portions.
+
+roles:
+  - role: DEMAND_FORECAST_READER
+    access: read
+    description: >-
+      For the kitchen's production planning, marketing's promotion planning (tell the owner before pushing a
+      flavour), and restaurant managers reading ahead (not ordering). Not for finance. Any other use, ask the owner first.
+    firstLevelApprovers: Tomek
+
+servers:
+  - server: mock-snowflake
+    type: duckdb
+    database: ../mock-snowflake/krasnal.duckdb
+    schema: demand_forecast_public
+
+schema:
+  - name: fcst_daily
+    physicalName: fcst_daily
+    physicalType: table
+    description: >-
+      One row per forecast day (the next 7 days), restaurant and flavour, in portions. The whole table is rebuilt
+      every night, so it holds no past forecasts.
+    authoritativeDefinitions:
+      - type: transformationImplementation
+        url: ../models/public/fcst_daily.sql
+
+slaProperties:
+  - property: freshness
+    value: 25
+    unit: h
+    element: fcst_daily.run_ts
+    description: >-
+      Rebuilt by 3:45 Europe/Warsaw every day, weekends included, when the night shift opens it. If it is not there,
+      they cook like last week and waste rises.
+  - property: frequency
+    value: 1
+    unit: d
+    description: Rebuilt every night at 3:00 Europe/Warsaw (about 5 minutes, one retry), after the previous day's sales have landed.
+
+support:
+  - channel: "#kitchen-forecast"
+    tool: teams
+    scope: issues
+    description: >-
+      Questions and incidents go here; Piotr answers and gets the failure alerts. From 15 to 31 December, Tomek
+      answers and gets the failure alerts.
