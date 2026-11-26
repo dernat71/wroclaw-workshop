@@ -159,19 +159,19 @@ def sky():
     con = duckdb.connect(str(DB))
     con.execute("set TimeZone = 'Europe/Warsaw'")
     today = datetime.now(TZ).date()
-    # the new restaurant gets the same deliveries and sales as Rynek today: only its id is new
+    # the new restaurant opened a week ago, with the same deliveries and sales as Rynek: only its id is new
     con.execute("""
         insert into kitchen_batches_public.batches
         select replace(batch_id, '-RYN-', '-SKY-'), 'WRO-SKY', flavour_id, portions, cooked_at, delivered_at, loaded_at
-        from kitchen_batches_public.batches where restaurant_id = 'WRO-RYN' and delivered_at::date = ?
-    """, [today])
+        from kitchen_batches_public.batches where restaurant_id = 'WRO-RYN' and delivered_at::date > ?
+    """, [today - timedelta(days=7)])
     con.execute("""
         insert into sales_public.sales
         select 'WRO-SKY', flavour_id, sold_hour, portions_sold, loaded_at
-        from sales_public.sales where restaurant_id = 'WRO-RYN' and sold_hour::date = ?
-    """, [today])
+        from sales_public.sales where restaurant_id = 'WRO-RYN' and sold_hour::date > ?
+    """, [today - timedelta(days=7)])
     con.close()
-    print("Krasnal Sky Tower (WRO-SKY) opened today: the kitchen delivers it and its cash registers sell, but IT hasn't "
+    print("Krasnal Sky Tower (WRO-SKY) opened a week ago: the kitchen delivers it and its cash registers sell, but IT hasn't "
           "added it to the menu's restaurants yet. Run `uv run mock_snowflake.py reset` to undo.")
 
 

@@ -1,0 +1,10 @@
+demand_forecast:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../mock-snowflake/krasnal.duckdb
+      schema: demand_forecast_private
+      threads: 4
+      settings:
+        TimeZone: Europe/Warsaw

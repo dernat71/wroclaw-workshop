@@ -1,0 +1,8 @@
+# nightly job (prod)
+job: demand_forecast_nightly
+command: dbt build --target prod
+cron: "0 3 * * *"          # Europe/Warsaw
+timeout_minutes: 20
+retries: 1
+on_failure:
+  notify: piotr@krasnal.example

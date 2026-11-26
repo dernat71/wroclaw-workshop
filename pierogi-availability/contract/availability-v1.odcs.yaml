@@ -18,7 +18,7 @@ name: Pierogi Availability
 version: 1.0.0
 status: active
 domain: restaurants
-dataProduct: pierogi_availability
+tags: [pierogi-availability, restaurants, kitchen]
 
 team:
   name: Restaurants team
@@ -61,6 +61,8 @@ schema:
     authoritativeDefinitions:
       - type: implementation
         url: ../models/public/availability.yml
+      - type: transformationImplementation
+        url: ../models/public/availability.sql
 
 slaProperties:
   - property: freshness
@@ -68,8 +70,17 @@ slaProperties:
     unit: h
     element: availability.updated_at
     description: Fresh by 6:45 every day. Late data is shown as late, and readers hear it from us first.
+  - property: frequency
+    value: 1
+    unit: h
+    description: Rebuilt every hour from 6:20, as the kitchen's batches and each hour's sales land.
+  - property: retention
+    value: 6
+    unit: weeks
+    description: Six weeks of history, then today.
 
 support:
   - channel: "#pierogi-availability"
     tool: teams
+    scope: issues
     description: Questions, incidents and requests go to the owner here.

@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: sales
+    schema: sales_public
+    tables:
+      - name: sales
+  - name: kitchen_batches
+    schema: kitchen_batches_public
+    tables:
+      - name: batches
+  - name: menu
+    schema: menu_public
+    tables:
+      - name: restaurants
+      - name: flavours

@@ -21,4 +21,4 @@ uv run dbt show -s availability                                   # look at the 
 uv run datacontract test contract/availability-v1.odcs.yaml       # is the data as fresh as promised?
 ```
 
-The exercise: [EXERCISES.md](../EXERCISES.md), part 1.
+The exercise: [EXERCISES.md](../EXERCISES.md), part 2 (the example).

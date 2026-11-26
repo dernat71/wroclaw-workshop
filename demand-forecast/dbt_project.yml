@@ -1,0 +1,21 @@
+name: demand_forecast
+version: "0.3.0"
+config-version: 2
+profile: demand_forecast
+
+vars:
+  product: demand_forecast
+  horizon_days: 7
+  history_weeks: 4
+
+models:
+  demand_forecast:
+    private:
+      +schema: private
+      +materialized: view
+    public:
+      +schema: public
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

@@ -16,4 +16,4 @@ registers as (
 select day, availability.sold as in_availability, registers.sold as in_the_registers
 from availability
 full join registers using (day)
-where availability.sold is distinct from registers.sold
+where coalesce(availability.sold, 0) <> coalesce(registers.sold, 0)  -- before 11:00, today has deliveries but no sales yet

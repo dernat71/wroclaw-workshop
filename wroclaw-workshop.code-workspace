@@ -13,6 +13,10 @@
       "path": "pierogi-availability"
     },
     {
+      "name": "demand-forecast (undocumented)",
+      "path": "demand-forecast"
+    },
+    {
       "name": "availability-app (Streamlit)",
       "path": "availability-app"
     }
