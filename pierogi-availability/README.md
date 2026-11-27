@@ -9,16 +9,17 @@ flavour sold out.
 models/sources.yml                 the IT products it reads: menu, kitchen batches, sales
 models/private/                    batches, sales_by_hour: built on the way, in pierogi_availability_private
 models/public/availability.sql     the output port: table pierogi_availability_public.availability
-models/public/availability.yml     the contract's tests, enforced by dbt: shape, column quality
-tests/                             the integrity tests (one row per day, restaurant and flavour; every portion
-                                   sold counted once) and two generic tests for the YAML: less_than, not_negative
-contract/availability-v1.odcs.yaml the contract's metadata (ODCS), for the catalog: owner, uses, readers, freshness
+models/public/availability.yml     the contract's tests, enforced by dbt: shape, column quality, freshness
+tests/                             the integrity tests (one row per day, restaurant and flavour; every restaurant
+                                   that sells is in the product) and three generic tests for the YAML: less_than,
+                                   not_negative, fresher_than
+contract/availability-v1.odcs.yaml the contract's metadata (ODCS), for the catalog: owner, uses, readers, promise
 ```
 
 ```sh
 uv run dbt build                                                  # build, enforce the contract, run the tests
 uv run dbt show -s availability                                   # look at the output port
-uv run datacontract test contract/availability-v1.odcs.yaml       # is the data as fresh as promised?
+uv run datacontract lint contract/availability-v1.odcs.yaml       # is the contract valid ODCS?
 ```
 
 The exercise: [EXERCISES.md](../EXERCISES.md), part 2 (the example).

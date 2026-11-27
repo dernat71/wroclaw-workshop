@@ -1,9 +1,9 @@
 version: 2
 
 # The tests half of Pierogi Availability's data contract, run by dbt at every build before readers see the data:
-# the shape (column names and types, enforced), the quality of each column, and the integrity across tables
-# (here and in tests/). The other half, the metadata (what the product is, who owns it, who may read it, how
-# fresh it is), is in contract/availability-v1.odcs.yaml and goes to the catalog.
+# the shape (column names and types, enforced), the quality of each column (freshness included), and the integrity
+# across tables (here and in tests/). The other half, the metadata (what the product is, who owns it, who may read
+# it, what it promises), is in contract/availability-v1.odcs.yaml and goes to the catalog.
 
 models:
   - name: availability
@@ -75,3 +75,7 @@ models:
         data_type: timestamp with time zone
         constraints:
           - type: not_null
+        data_tests:
+          - fresher_than:  # the contract's freshness promise: never more than 12 hours old
+              arguments:
+                hours: 12

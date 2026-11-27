@@ -2,13 +2,12 @@
 # The data contract of Pierogi Availability's output port, version 1, in the Open Data Contract Standard (ODCS v3.2).
 #
 # The metadata half of the data contract: what the product is, who owns it, who may read it, where it lives, how
-# fresh it is, where to ask. The platform moves it to the catalog (Atlan). The other half, the tests that keep this
-# promise (shape, column quality, integrity), lives in dbt (models/public/availability.yml and tests/) and runs at
-# every build: it is not repeated here.
+# fresh it is promised to be, where to ask. The platform moves it to the catalog (Atlan). The other half, the tests
+# that keep this promise (shape, column quality, freshness, integrity), lives in dbt (models/public/availability.yml
+# and tests/) and runs at every build: it is not repeated here.
 #
 # From pierogi-availability/:
 #   uv run datacontract lint contract/availability-v1.odcs.yaml    is it a valid contract?
-#   uv run datacontract test contract/availability-v1.odcs.yaml    is the data as fresh as promised?
 # The standard: https://bitol-io.github.io/open-data-contract-standard/
 
 apiVersion: v3.2.0
@@ -69,7 +68,9 @@ slaProperties:
     value: 12
     unit: h
     element: availability.updated_at
-    description: Fresh by 6:45 every day. Late data is shown as late, and readers hear it from us first.
+    description: >-
+      Fresh by 6:45 every day. Late data is shown as late, and readers hear it from us first.
+      Checked at every build by the fresher_than test on updated_at, in the dbt YAML.
   - property: frequency
     value: 1
     unit: h
