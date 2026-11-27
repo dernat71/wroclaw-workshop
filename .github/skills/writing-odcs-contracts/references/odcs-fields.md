@@ -69,7 +69,8 @@ decisions" rather than "updated regularly".
 - `frequency`: how often it is rebuilt (`value: 1`, `unit: d`).
 - `retention`: how far back the data goes, if it matters to readers.
 
-`datacontract test` checks `freshness` and `retention`; the others are documentation.
+In this workspace the contract states the service levels and dbt checks them: a freshness promise is kept by a
+freshness test on the same column in the dbt YAML (see `fresher_than` in pierogi-availability).
 
 ## Versions and status
 
@@ -84,4 +85,4 @@ decisions" rather than "updated regularly".
 - Vague words: "regularly", "near real time", "high quality".
 - Restating the columns: they are in dbt, and two copies drift apart.
 - Written by the producer alone: the uses should be the ones readers actually have.
-- A contract nothing checks: run `datacontract lint` in CI and `datacontract test` on a schedule.
+- A promise nothing checks: run `datacontract lint` in CI, and keep every promise with a dbt test.

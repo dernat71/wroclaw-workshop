@@ -2,15 +2,11 @@
 # The data contract of Demand Forecast's output port, version 1, in the Open Data Contract Standard (ODCS v3.2).
 #
 # The metadata half of the data contract: what the product is, who owns it, who may read it, where it lives, how
-# fresh it is, where to ask. The other half, the tests (columns, types, quality), belongs in dbt
-# (models/public/fcst_daily.yml, not written yet) and is not repeated here.
-#
-# Sources: docs/teams-thread.md (owner, uses, deadline, support), orchestration/schedule.yml (schedule, builder's
-# email), models/public/fcst_daily.sql and dbt_project.yml (method, horizon, history), profiles.yml (server).
+# fresh it is promised to be, where to ask. The other half, the tests, lives in dbt and runs at every build: it is
+# not repeated here.
 #
 # From demand-forecast/:
 #   uv run datacontract lint contract/fcst_daily-v1.odcs.yaml    is it a valid contract?
-#   uv run datacontract test contract/fcst_daily-v1.odcs.yaml    is the data as fresh as promised?
 
 apiVersion: v3.2.0
 kind: DataContract
@@ -33,26 +29,26 @@ team:
 
 description:
   purpose: >-
-    For the central kitchen's night shift: decide at 3:45 how much dough to start for the 6:00 van, so restaurants
-    sell out less and the kitchen throws away less. The portions each restaurant is expected to sell, per flavour,
-    for each of the next 7 days. One row per forecast day, restaurant and flavour.
+    For the central kitchen's night shift: how much dough to start at 3:45 for the 6:00 van.
+    The portions each restaurant is expected to sell, per flavour, for each of the next 7 days:
+    the same weekday averaged over the last 4 weeks, plus 15% when the flavour sold out.
   usage: >-
-    The night shift plans the morning's production from it. Marketing may use it to plan flavour-of-the-week
-    promotions, per restaurant and flavour, and tells Tomek before pushing a flavour. Restaurant managers may read it
-    to see the coming days, but must not order from it: the kitchen decides what goes in the van.
+    Planning the kitchen's daily production. Marketing may use it to plan flavour-of-the-week promotions,
+    per restaurant and flavour: tell the owner before pushing a flavour. Restaurant managers may read it to see
+    the coming days, but not order from it: the kitchen decides what goes in the van.
     Read the public table, never the private schema.
   limitations: >-
-    Not for finance or budgeting: it is 7 days ahead and in portions, not money (Restaurant P&L owns money).
-    Method: the average of the same weekday over the last 4 weeks, plus 15% for a flavour that sold out in that
-    window, since sold-out days hide part of the demand. It knows nothing about weather or match days yet. A new
-    restaurant or flavour has no forecast until it has sales history. No personal data. Units: portions.
+    Not for budgets or finance: it looks 7 days ahead and counts portions (one portion is 10 pierogi), not money;
+    Restaurant P&L owns the money. Knows nothing about weather or match days yet. A new restaurant gets no
+    forecast for its first 4 weeks. Rebuilt in full every night, so past forecasts are not kept.
+    No personal data.
 
 roles:
   - role: DEMAND_FORECAST_READER
     access: read
     description: >-
-      For the kitchen's production planning, marketing's promotion planning (tell the owner before pushing a
-      flavour), and restaurant managers reading ahead (not ordering). Not for finance. Any other use, ask the owner first.
+      For the kitchen, marketing's flavour-of-the-week planning, and restaurant managers reading (not ordering).
+      Any other use, ask the owner first.
     firstLevelApprovers: Tomek
 
 servers:
@@ -65,30 +61,26 @@ schema:
   - name: fcst_daily
     physicalName: fcst_daily
     physicalType: table
-    description: >-
-      One row per forecast day (the next 7 days), restaurant and flavour, in portions. The whole table is rebuilt
-      every night, so it holds no past forecasts.
+    description: One row per forecast day, restaurant and flavour, for the next 7 days, in portions (one portion is 10 pierogi).
     authoritativeDefinitions:
       - type: transformationImplementation
         url: ../models/public/fcst_daily.sql
 
 slaProperties:
   - property: freshness
-    value: 25
+    value: 24
     unit: h
     element: fcst_daily.run_ts
     description: >-
-      Rebuilt by 3:45 Europe/Warsaw every day, weekends included, when the night shift opens it. If it is not there,
-      they cook like last week and waste rises.
+      There by 3:45 every day, weekends too, when the night shift opens it. If it isn't, they cook like
+      last week and waste goes up.
   - property: frequency
     value: 1
     unit: d
-    description: Rebuilt every night at 3:00 Europe/Warsaw (about 5 minutes, one retry), after the previous day's sales have landed.
+    description: Rebuilt every night at 3:00 (Europe/Warsaw), after the previous day's sales have landed.
 
 support:
   - channel: "#kitchen-forecast"
     tool: teams
     scope: issues
-    description: >-
-      Questions and incidents go here; Piotr answers and gets the failure alerts. From 15 to 31 December, Tomek
-      answers and gets the failure alerts.
+    description: Questions and incidents go here. Piotr answers; Tomek covers when Piotr is away (15 to 31 December).
